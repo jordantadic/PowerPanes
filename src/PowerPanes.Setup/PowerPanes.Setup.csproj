@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The installer. One exe with the add-in inside it, built by the same .NET SDK as the
+       add-in and with no packages, so there is no WiX or Inno Setup to install. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>PowerPanes.Setup</AssemblyName>
+    <RootNamespace>PowerPanes.Setup</RootNamespace>
+    <AssemblyTitle>PowerPanes Setup</AssemblyTitle>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ApplicationIcon>powerpanes.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <WarningsAsErrors>CS0108</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Builds the add-in first. It is EMBEDDED below, never referenced: an exe that needed
+         a DLL beside it would not be one file. -->
+    <ProjectReference Include="..\PowerPanes.AddIn\PowerPanes.AddIn.csproj"
+                      ReferenceOutputAssembly="false" />
+    <EmbeddedResource Include="..\PowerPanes.AddIn\bin\$(Configuration)\PowerPanes.AddIn.dll"
+                      LogicalName="PowerPanes.AddIn.dll" />
+    <!-- The PDB is what puts line numbers in a tester's log. -->
+    <EmbeddedResource Include="..\PowerPanes.AddIn\bin\$(Configuration)\PowerPanes.AddIn.pdb"
+                      LogicalName="PowerPanes.AddIn.pdb" />
+    <EmbeddedResource Include="logo.png" LogicalName="logo.png" />
+  </ItemGroup>
+
+</Project>

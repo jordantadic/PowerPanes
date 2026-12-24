@@ -1,0 +1,47 @@
+name: Report a problem
+description: Something in PowerPanes is broken or behaves oddly.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorry about that. Everything you write here is public, so please don't attach a confidential deck.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Include what you expected instead, and a screenshot if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen too?
+      placeholder: |
+        1. Select two shapes
+        2. Press ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PowerPanes version
+      description: Rest the pointer on the logo at the left end of the PowerPanes tab. Leave this blank if you can't find it.
+    validations:
+      required: false
+  - type: input
+    id: powerpoint
+    attributes:
+      label: PowerPoint version
+      description: In PowerPoint, open File, then Account, and look next to About PowerPoint.
+    validations:
+      required: false
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Paste %LOCALAPPDATA%\PowerPanes into File Explorer's address bar, open addin.log, and copy the last 30 lines or so. Read them first and remove anything private.
+      render: text
+    validations:
+      required: false

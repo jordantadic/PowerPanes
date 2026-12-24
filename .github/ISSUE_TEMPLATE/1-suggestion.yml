@@ -1,0 +1,39 @@
+name: Suggest an enhancement
+description: Something you wish PowerPanes did, or did better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping make PowerPanes better. One idea per form, please. Everything you write here is public.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do in PowerPoint?
+      description: The job itself, such as "line up ten logos that are all different sizes."
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: The steps you take now, or "I can't."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like PowerPanes to do?
+      description: A rough idea is fine. You can paste a screenshot or a sketch. Please leave out anything confidential.
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often would you use it?
+      options:
+        - Every time I build a deck
+        - Most weeks
+        - Now and then
+    validations:
+      required: false

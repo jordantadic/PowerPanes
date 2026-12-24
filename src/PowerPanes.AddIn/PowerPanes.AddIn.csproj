@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>PowerPanes.AddIn</AssemblyName>
+    <RootNamespace>PowerPanes.AddIn</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <!-- AnyCPU suits both x86 and x64 Office; PowerPoint loads the DLL through mscoree. -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ComVisible>false</ComVisible>
+
+    <!-- CS0108 IS AN ERROR HERE, NOT A WARNING.
+
+         A method that HIDES an inherited member has cost this project three separate bugs,
+         and every one of them was a bare verb on a Control subclass:
+
+           AnimationList.Layout()   hid Control.Layout
+           GridSection.Arrange()    hid LabeledSection.Arrange()
+           RoadmapDialog.Move(int)  hid Control.Move
+
+         The first two were caught because they happened to break something visible. The
+         third scrolled past in the install output and the owner spotted it, which is one
+         reader too many. WinForms has already used most of the short verbs, so this is a
+         mistake that will be made again; the compiler is a better guard than a note.
+
+         Genuine hiding is still available: say `new`, which is the whole point of the
+         warning. Nothing in this project does. -->
+    <WarningsAsErrors>CS0108</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Windows.Forms" />
+    <!-- Part of the .NET Framework, for reading latest.json. -->
+    <Reference Include="System.Runtime.Serialization" />
+    <!-- Part of the .NET Framework, for pressing the Options window's own controls. -->
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <EmbeddedResource Include="Ribbon\ribbon.xml" />
+    <EmbeddedResource Include="Ribbon\logo.png" />
+    <EmbeddedResource Include="Ribbon\logo-dark.png" />
+  </ItemGroup>
+
+</Project>

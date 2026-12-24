@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <!-- THE ONE PLACE THE VERSION IS WRITTEN. The add-in, the installer, the "Installed
+         apps" entry and latest.json all read it from here or from the built DLL. An update
+         is only offered when this number goes UP, so raise it for every release. -->
+    <Version>0.2.1</Version>
+    <Company>Jordan Tadic</Company>
+    <Product>PowerPanes</Product>
+
+    <!-- A built DLL records the folder it was built in, and on a home PC that folder has
+         the owner's username in it. This swaps it for a neutral name in the DLL and the
+         PDB. A package names the build, not the builder. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/PowerPanes/</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+</Project>

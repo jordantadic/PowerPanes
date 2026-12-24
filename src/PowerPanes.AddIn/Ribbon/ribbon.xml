@@ -1,0 +1,253 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="OnRibbonLoad">
+  <ribbon>
+    <tabs>
+      <tab id="powerPanesTab" label="PowerPanes">
+
+        <!-- THE LOGO (owner, 2026-12-24: "display it on the far left of the ribbon tab").
+             Office has no such thing as a plain picture on a ribbon, only a control with
+             one, so it is a button and has a job. See Logo.cs for the job and the picture.
+             getImage rather than a fixed image because the middle pane of the logo is navy,
+             which disappears on a dark ribbon. -->
+        <group id="ppLogoGroup" label="About">
+          <button id="ppLogo"
+                  label="PowerPanes"
+                  size="large"
+                  getImage="GetLogo"
+                  onAction="OnLogo"
+                  screentip="PowerPanes"
+                  getSupertip="GetLogoTip" />
+        </group>
+
+        <!-- THE TAB IS NOW SETTINGS ONLY (owner's call, 2026-11-30). It used to carry Add
+             and Remove Bookmark, Split, Merge, Trim, the Animation Pane and the volume
+             gallery as well, and every one of those is now either in the PowerPause section
+             of PowerMove or was a built-in command that already lives on the Playback and
+             Animations tabs. A second copy of a ribbon button is a second place to keep
+             current, and the pane is the one the owner actually presses.
+
+             What belongs here instead is the handful of things a PANE cannot hold: which
+             panes exist at startup, and what happens to a video at the moment it is
+             inserted. Both of those have to be answerable with no pane open and
+             nothing selected.
+
+             NOTE FOR ANYONE EDITING THIS FILE: an XML comment may not contain a double
+             dash, so the em dashes written everywhere else in this project have to be
+             spelt out here. A malformed ribbon is not a silent no-op, it costs the whole
+             tab. Validate the XML after touching it. -->
+
+        <!-- SMALL BUTTONS WITH THEIR NAMES BESIDE THEM (owner, 2026-12-02): "I like the
+             look of the smaller buttons with text as they appeared on the Home tab, can
+             you set the PowerPanes tab to do the same."
+
+             They were large buttons, and their labels carried runs of &#160; entities to
+             pad three different words out to the same measured width, because RibbonX has
+             no width attribute and a large button is exactly as wide as its label. All of
+             that goes with them: a normal-size button puts the icon and the label on one
+             line and the group lays them out in columns by itself, so nothing has to be
+             padded to match anything. -->
+
+
+        <!-- The panes open by themselves and stay open; these are the way back when one has
+             been closed. getPressed runs when the ribbon loads and whenever it is
+             invalidated, which is enough for a state that only these buttons change.
+
+             The labels are the panes' real names. They were Format, Move and Selection,
+             the names the code still uses internally, and that mismatch cost the owner a
+             question every time: the pane captions have said PowerProperties, PowerMove
+             and PowerLayers since they were built. -->
+        <!-- THE ORDER IS THE OWNER'S, 2026-12-02: PowerProperties, PowerLayers,
+             PowerMove, PowerPlay. It is the order he reaches for them in, which is also
+             roughly most used to least. PowerPlay was already last for that reason; the
+             other three simply had not been thought about.
+
+             PowerMove's icon is the TRANSITIONS gallery. He asked for the Morph
+             transition's own icon and it is not reachable: TransitionMorph,
+             MorphTransition, SlideTransitionMorph, TransitionGallery and five more were
+             each put to GetEnabledMso and every one came back as not an id at all. What
+             PowerPoint's own customization file does list is AnimationTransitionGallery,
+             so that is what this uses: a transition icon rather than the morph one. It
+             also stops PowerMove and PowerPlay sharing AnimationCustom, which they did. -->
+        <group id="ppPanesGroup" label="Panes">
+          <toggleButton id="ppFormatPane"
+                        label="PowerProperties"
+                        size="normal"
+                        imageMso="ShapeStylesGallery"
+                        onAction="OnTogglePane"
+                        getPressed="GetPanePressed"
+                        screentip="Show the PowerProperties pane"
+                        supertip="Size and position drawn on the shape itself, plus the parts of Format Shape worth keeping: text, fill, and line. The arrow keys and the scroll wheel nudge a value, Shift goes fine, and Ctrl goes coarse." />
+          <toggleButton id="ppSelectionPane"
+                        label="PowerLayers"
+                        size="normal"
+                        imageMso="SelectionPane"
+                        onAction="OnTogglePane"
+                        getPressed="GetPanePressed"
+                        screentip="Show the PowerLayers pane"
+                        supertip="Every shape on the slide, groups opened up. Shift picks a run, the eye and the padlock work on a whole selection at once, and a drag reorders a shape among its neighbors." />
+          <toggleButton id="ppMovePane"
+                        label="PowerMove"
+                        size="normal"
+                        imageMso="AnimationTransitionGallery"
+                        onAction="OnTogglePane"
+                        getPressed="GetPanePressed"
+                        screentip="Show the PowerMove pane"
+                        supertip="Animations, transitions, PowerPath, and PowerPause in one place, instead of across the Animations, Transitions, and Playback tabs." />
+          <toggleButton id="ppPlayPane"
+                        label="PowerPlay"
+                        size="normal"
+                        imageMso="AnimationCustom"
+                        onAction="OnTogglePane"
+                        getPressed="GetPanePressed"
+                        screentip="Show the PowerPlay pane"
+                        supertip="Every animation on the slide, one per row, with the effect, the direction, the trigger, the delay, and the duration all editable where they are shown. A line between rows says what the build waits for: solid for a click, dotted for the one before finishing, nothing for animations that run together." />
+        </group>
+
+        <!-- HOW BIG THE DRAWN BUTTONS IN THE PANES ARE (owner's request, 2026-11-30).
+
+             Nothing in these panes is sized by Office: every control is drawn onto a plain
+             Control, so every size is one of our own numbers, and the icons are drawing
+             code rather than bitmaps, which is what makes enlarging them free of blurring.
+
+             THREE STEPS RATHER THAN ONE SWITCH. A single "50% larger" was the first idea
+             and three sizes is the better one, because 150% is bigger than any button on
+             this ribbon and 125% is probably the one to live with. At 150% two of the wider
+             rows in PowerProperties outgrow a narrow pane, so the pane wants dragging a
+             little wider as well.
+
+             IT APPLIES AT ONCE: the panes are rebuilt when this changes, because every size
+             is read when a control is constructed. -->
+        <!-- DARK MODE IS OFFICE'S OWN SETTING, not one for the panes (owner, 2026-12-24: "a
+             shortcut to change that official Microsoft option in Office"). There is no
+             command for it, so it works the Options window; see OfficeTheme.
+
+             The icon is Contrast, the half filled circle. DarkMode, SwitchModernBackground
+             and ViewSwitchBackground were each put to GetEnabledMso and none is an id. -->
+        <group id="ppSizeGroup" label="Appearance">
+          <toggleButton id="ppDarkMode"
+                        label="Dark mode"
+                        size="normal"
+                        imageMso="PictureContrastGallery"
+                        onAction="OnToggleDark"
+                        getPressed="GetDarkPressed"
+                        screentip="Dark or light Office"
+                        supertip="Changes the Office Theme for PowerPoint and your other Office apps, the same setting as File, Options, General. The Options window appears for a moment while it is changed. If it stays open, pick the theme there and press OK. The panes follow." />
+          <dropDown id="ppButtonScale"
+                    label="Size"
+                    sizeString="150%"
+                    onAction="OnPickScale"
+                    getSelectedItemIndex="GetScaleIndex"
+                    screentip="How big the buttons in the panes are drawn"
+                    supertip="100% is the original. The icons are drawn rather than images, so a larger size is sharp rather than blurred, and the rows and labels grow with the buttons. At 150% drag the pane a little wider.">
+            <item id="ppScale100" label="100%" />
+            <item id="ppScale125" label="125%" />
+            <item id="ppScale150" label="150%" />
+          </dropDown>
+        </group>
+
+        <!-- DELIBERATELY NOT THE SAME THING AS THE TOGGLES ABOVE. A toggle says what is on
+             screen now; a checkbox here says what happens next time PowerPoint starts.
+             Closing PowerMove for the afternoon must not quietly mean it never comes back.
+
+             PowerProperties and PowerLayers are ticked by default and PowerMove is not,
+             which is the behavior PaneHost used to hard-code. -->
+        <!-- THERE IS NO COPY OF THESE ON THE HOME TAB ANY MORE (owner, 2026-12-04: "You
+             can remove the pane toggles from the Home tab"), and the checkbox that put
+             them there is gone with them. It was added on 2026-12-02 to make the panes
+             easier to reach, and what actually solved that is the drop-down now sitting in
+             every pane's own caption row: it reaches all four panes from any pane, which
+             a Home tab group can only do while the Home tab is the one you are on.
+
+             IF IT EVER COMES BACK, the two things worth knowing are that a group can only
+             be HIDDEN at run time, never added or removed, so the checkbox drove
+             getVisible; and that the Quick Access Toolbar cannot be reached from here at
+             all, because a COM add-in's custom UI may add tabs and groups while the qat
+             element only applies to a customisation stored in a document. Right-click a
+             button and choose Add to Quick Access Toolbar: that still works. -->
+
+        <group id="ppStartupGroup" label="Open at startup">
+          <checkBox id="ppStartPlay"
+                    label="PowerPlay"
+                    onAction="OnToggleStartup"
+                    getPressed="GetStartupPressed"
+                    screentip="Open PowerPlay when PowerPoint starts"
+                    supertip="Off by default. It is the fourth pane, and four at once is more than most screens have room for. It takes effect at the next start; the toggle above opens it now." />
+          <checkBox id="ppStartMove"
+                    label="PowerMove"
+                    onAction="OnToggleStartup"
+                    getPressed="GetStartupPressed"
+                    screentip="Open PowerMove when PowerPoint starts"
+                    supertip="Off by default: three panes at once take about 860 pixels, and this is the one reached for a few times a deck rather than constantly. It takes effect at the next start; the toggle above opens it now." />
+          <checkBox id="ppStartProperties"
+                    label="PowerProperties"
+                    onAction="OnToggleStartup"
+                    getPressed="GetStartupPressed"
+                    screentip="Open PowerProperties when PowerPoint starts"
+                    supertip="On by default. It takes effect at the next start; the toggle above opens or closes it now." />
+          <checkBox id="ppStartLayers"
+                    label="PowerLayers"
+                    onAction="OnToggleStartup"
+                    getPressed="GetStartupPressed"
+                    screentip="Open PowerLayers when PowerPoint starts"
+                    supertip="On by default. It takes effect at the next start; the toggle above opens or closes it now." />
+        </group>
+
+        <!-- PowerPoint has no shape-inserted event, so these are honoured by watching for a
+             video that was not there a moment ago. See VideoSegments\VideoDefaults.cs.
+             They apply ONCE, to a video that has just arrived, and never to one already in
+             the deck: turning the sound back up afterwards sticks. -->
+        <group id="ppNewVideoGroup" label="Videos">
+          <checkBox id="ppMuteNewVideos"
+                    label="Mute on insert"
+                    onAction="OnToggleVideoOption"
+                    getPressed="GetVideoOptionPressed"
+                    screentip="Mute every video as it is inserted"
+                    supertip="On by default. A screen recording in a technical deck is almost never meant to be heard, and an unmuted one is noticed for the first time in front of an audience. It applies only at the moment of insertion -- unmuting afterwards sticks." />
+          <checkBox id="ppAutoPlayNewVideos"
+                    label="Auto Play with no Pause"
+                    onAction="OnToggleVideoOption"
+                    getPressed="GetVideoOptionPressed"
+                    screentip="Make every inserted video start by itself"
+                    supertip="On by default. Gives the video a Play animation set to Start After Previous, and removes the click-to-pause animation PowerPoint pairs with its own Play -- that Pause is what makes an autoplaying video stop dead at the first click of the build. It applies only at the moment of insertion." />
+
+          <!-- THE DECK-WIDE SWEEP (owner's request, 2026-11-30): "maybe we just make a
+               button that will wipe all pause animation throughout an entire PowerPoint at
+               once, and this will be something we can do before a save after completing the
+               design of a PowerPoint."
+
+               It is here as well as on insert because the checkbox above can only help a
+               video that arrives while it is ticked. Videos already in a deck, videos
+               pasted from another deck, and every video inserted before this add-in existed
+               still carry the pause, and nothing on insert will ever reach them.
+
+               It counts first and says what it is about to delete. Only the click-to-pause
+               effect goes; no other animation is touched. -->
+          <button id="ppRemovePauses"
+                  label="Remove pauses in this deck"
+                  imageMso="VideoBookmarkRemove"
+                  onAction="OnRemovePauses"
+                  screentip="Remove every click-to-pause animation from this presentation"
+                  supertip="PowerPoint pairs every video with a Pause triggered by clicking the video itself, so on a full-slide video the first click of the build stops the film instead of moving on. This finds them on every slide, says how many there are, and removes only those." />
+        </group>
+
+        <!-- One button that says what it will do: "Check for updates", or "Update to 0.3.0"
+             once a newer version has been found. See Updates.cs. -->
+        <group id="ppUpdatesGroup" label="Updates">
+          <button id="ppUpdate"
+                  getLabel="GetUpdateLabel"
+                  imageMso="Refresh"
+                  onAction="OnUpdate"
+                  screentip="Get the latest PowerPanes"
+                  supertip="Looks for a newer version. If there is one, it asks before downloading anything, and it installs after you close PowerPoint yourself. Your settings are kept." />
+          <checkBox id="ppAutoUpdate"
+                    label="Check once a day"
+                    onAction="OnToggleAutoUpdate"
+                    getPressed="GetAutoUpdatePressed"
+                    screentip="Look for a new version once a day"
+                    supertip="On by default. It only looks, and nothing is downloaded until you say so. When there is a new version, this button and the panes button at the top of each pane say so. Nothing about you or your presentations is sent." />
+        </group>
+
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

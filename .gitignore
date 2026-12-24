@@ -1,0 +1,19 @@
+# build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# local scratch
+scratch/
+*.log
+
+# never commit anybody's brand material: icon libraries, logos, templates, decks
+assets/icons/
+*.pptx
+*.potx
+*.ppam
+
+# published packages
+dist/
