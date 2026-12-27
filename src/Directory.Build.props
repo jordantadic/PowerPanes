@@ -3,7 +3,7 @@
     <!-- THE ONE PLACE THE VERSION IS WRITTEN. The add-in, the installer, the "Installed
          apps" entry and latest.json all read it from here or from the built DLL. An update
          is only offered when this number goes UP, so raise it for every release. -->
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
     <Company>Jordan Tadic</Company>
     <Product>PowerPanes</Product>
 

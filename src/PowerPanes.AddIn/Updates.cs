@@ -114,7 +114,7 @@ namespace PowerPanes.AddIn
             string address = Settings.ReadText(Settings.UpdateFeedOverride);
             if (string.IsNullOrEmpty(address)) address = UpdateFeed.Address;
 
-            Run("Checking...", () => UpdateFeed.Read(address), delegate (Release release)
+            Run("Checking...", () => UpdateFeed.Read(address, UpdateFeed.PublicKey()), delegate (Release release)
             {
                 // Only an answer counts as today's look. A laptop that was offline at nine
                 // tries again within the hour.

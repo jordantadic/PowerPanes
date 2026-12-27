@@ -11,6 +11,9 @@
   latest.json CARRIES THE INSTALLER'S FINGERPRINT, and the add-in refuses a download that
   does not match it. So if the installer is ever changed after this has run (signing it is
   a change), run this again with -SkipBuild rather than editing the file.
+
+  IT ALSO CARRIES A SIGNATURE, and the add-in refuses an update without one. This asks for
+  the update key's password, so run it in your own terminal. update-key.ps1 explains the key.
 #>
 param(
     [string]$Notes = '',
@@ -19,7 +22,14 @@ param(
     # knows it, so it can be a different place for every release.
     [string]$DownloadFrom = 'https://jordantadic.com/powerpanes',
 
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+
+    # Makes the files without the key. Fine for trying the installer; no installed copy will
+    # accept the result as an update.
+    [switch]$Unsigned,
+
+    [string]$Key,
+    [Security.SecureString]$Password   # only for the automatic checks
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,17 +52,48 @@ New-Item -ItemType Directory -Force -Path $folder | Out-Null
 # With -SkipBuild an installer already in dist is kept, because it may have been signed.
 if (-not ($SkipBuild -and (Test-Path $exe))) { Copy-Item $SetupExe $exe -Force }
 
-$json = [ordered]@{
+$release = [ordered]@{
     version = $version
     url     = "$($DownloadFrom.TrimEnd('/'))/$name"
     sha256  = (Get-FileHash $exe -Algorithm SHA256).Hash
     notes   = $Notes
-} | ConvertTo-Json
+}
 # Not Set-Content -Encoding utf8: Windows PowerShell adds a byte order mark, and JSON
 # readers are entitled to refuse one.
-[IO.File]::WriteAllText((Join-Path $folder 'latest.json'), $json)
+$feedFile = Join-Path $folder 'latest.json'
+function Save-Feed { [IO.File]::WriteAllText($feedFile, ($release | ConvertTo-Json)) }
+
+if (-not $Unsigned) {
+    # The add-in's own code says what to sign and has the last word on the result. Loaded
+    # from bytes, because loading it by name would lock the DLL against the next build.
+    $dll  = Join-Path $RepoRoot 'src\PowerPanes.AddIn\bin\Release\PowerPanes.AddIn.dll'
+    $feed = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll)).GetType('PowerPanes.AddIn.UpdateFeed')
+    function Invoke-Feed([string]$method, [object[]]$with) {
+        try { return , $feed.GetMethod($method, [Reflection.BindingFlags]'NonPublic,Static').Invoke($null, $with) }
+        catch { throw $_.Exception.GetBaseException().Message }
+    }
+    $public = Invoke-Feed 'PublicKey' @()
+    if (-not $public) { throw 'src\PowerPanes.AddIn\update-key.xml is missing. Make the key with tools\update-key.ps1 first.' }
+
+    Write-Host ''
+    Write-Host "About to sign PowerPanes $version"
+    Write-Host "  Notes: $Notes"
+    $keyArgs = @{ Sign = (Invoke-Feed 'SignedText' @([Version]$version, [string]$release.sha256, [string]$Notes)) }
+    if ($Key) { $keyArgs.Key = $Key }
+    if ($Password) { $keyArgs.Password = $Password }
+    $release.signature = & "$PSScriptRoot\update-key.ps1" @keyArgs
+
+    Save-Feed
+    try { Invoke-Feed 'Parse' @([IO.File]::ReadAllBytes($feedFile), [string]$public) | Out-Null }
+    catch {
+        Remove-Item $feedFile
+        throw "Installed copies would refuse this release, so latest.json was not kept: $_"
+    }
+}
+else { Save-Feed }
 
 Write-Host ''
 Write-Host "PowerPanes $version is ready in $folder" -ForegroundColor Green
 Write-Host 'Upload the installer first and latest.json last: the moment latest.json is up,'
 Write-Host 'every installed copy starts offering this version.'
+if ($Unsigned) { Write-Host 'NOT SIGNED: do not upload this one. Installed copies would refuse it.' -ForegroundColor Yellow }

@@ -44,6 +44,9 @@
     <EmbeddedResource Include="Ribbon\ribbon.xml" />
     <EmbeddedResource Include="Ribbon\logo.png" />
     <EmbeddedResource Include="Ribbon\logo-dark.png" />
+    <!-- The public half of the key updates are signed with. Without it the add-in still
+         builds, and refuses every update. See docs\releasing.md. -->
+    <EmbeddedResource Include="update-key.xml" LogicalName="update-key.xml" Condition="Exists('update-key.xml')" />
   </ItemGroup>
 
 </Project>

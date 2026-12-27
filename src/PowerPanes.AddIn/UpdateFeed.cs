@@ -1,9 +1,11 @@
 using System;
 using System.IO;
 using System.Net;
+using System.Reflection;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace PowerPanes.AddIn
@@ -22,6 +24,9 @@ namespace PowerPanes.AddIn
         /// <summary>One or two sentences on what is new, shown before anything is downloaded.</summary>
         [DataMember(Name = "notes")] internal string Notes { get; private set; }
 
+        /// <summary>Made by tools/update-key.ps1 with the key only the owner has. Base64.</summary>
+        [DataMember(Name = "signature")] internal string Signature { get; private set; }
+
         /// <summary>Always three numbers, so 0.3.0 and an assembly's 0.3.0.0 compare as equal.</summary>
         internal Version Version { get { return UpdateFeed.ThreeParts(System.Version.Parse(VersionText)); } }
     }
@@ -37,6 +42,10 @@ namespace PowerPanes.AddIn
         /// add-in, which is why it is an address on the owner's own domain and not a GitHub
         /// one: the file found here says where the download is, and THAT can point anywhere
         /// and change with every release.
+        ///
+        /// THE SITE IS NOT TRUSTED, ONLY THE SIGNATURE IS. Whoever controls the site controls
+        /// every field in the file, the fingerprint included, so a release also has to be
+        /// signed with a key that is on neither GitHub, the site, nor any machine of ours.
         /// </summary>
         internal const string Address = "https://jordantadic.com/powerpanes/latest.json";
 
@@ -60,12 +69,51 @@ namespace PowerPanes.AddIn
         }
 
         /// <summary>Reads latest.json, or throws saying what is wrong with it.</summary>
-        internal static Release Read(string address)
+        internal static Release Read(string address, string publicKey)
         {
-            return Parse(Get(address, MaxFeedBytes));
+            return Parse(Get(address, MaxFeedBytes), publicKey);
         }
 
-        internal static Release Parse(byte[] json)
+        /// <summary>
+        /// The public half of the owner's key, from update-key.xml, or null in a build made
+        /// without that file. Null refuses every update: a missing key must never mean that
+        /// signatures are not checked.
+        /// </summary>
+        internal static string PublicKey()
+        {
+            using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("update-key.xml"))
+            {
+                if (stream == null) return null;
+                using (var reader = new StreamReader(stream)) return reader.ReadToEnd();
+            }
+        }
+
+        /// <summary>
+        /// Exactly what is signed, and the only place it is written down: publish.ps1 calls
+        /// this too. The address is left out on purpose, so the download can be moved without
+        /// the key. The notes are in, because they are shown to people as our words. They come
+        /// last, so nothing in them can pass for one of the other lines.
+        /// </summary>
+        internal static byte[] SignedText(Version version, string sha256, string notes)
+        {
+            return Encoding.UTF8.GetBytes("PowerPanes update\n" + ThreeParts(version) + "\n"
+                                          + sha256.ToUpperInvariant() + "\n" + notes);
+        }
+
+        private static bool IsSigned(Release release, string publicKey)
+        {
+            byte[] signature;
+            try { signature = Convert.FromBase64String(release.Signature ?? string.Empty); }
+            catch (FormatException) { return false; }
+            using (RSA key = RSA.Create())
+            {
+                key.FromXmlString(publicKey);
+                return key.VerifyData(SignedText(release.Version, release.Sha256, release.Notes), signature,
+                                      HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            }
+        }
+
+        internal static Release Parse(byte[] json, string publicKey)
         {
             Release release;
             using (var stream = new MemoryStream(json))
@@ -78,6 +126,10 @@ namespace PowerPanes.AddIn
                 throw new InvalidDataException("latest.json does not give a secure download address");
             if (!Regex.IsMatch(release.Sha256 ?? string.Empty, "^[0-9A-Fa-f]{64}$"))
                 throw new InvalidDataException("latest.json has no SHA-256 for the download");
+            if (string.IsNullOrEmpty(publicKey))
+                throw new InvalidOperationException("This copy of PowerPanes was built without the key that updates are checked with.");
+            if (!IsSigned(release, publicKey))
+                throw new InvalidDataException("The update is not signed by the maker of PowerPanes, so it was not used.");
             return release;
         }
 
