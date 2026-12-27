@@ -9,8 +9,7 @@
 Four docked panes, one ribbon tab, and nothing to configure.</p>
 
 <p align="center">
-  <!-- TODO: replace with the jordantadic.com address once the demo page is live -->
-  <a href="https://jordantadic.com/powerpanes"><b>▶ See every feature in action</b></a>
+  <a href="https://jordantadic.com/powerpanes/"><b>▶ See every feature in action</b></a>
 </p>
 
 ---
@@ -80,13 +79,19 @@ animations. Requires PowerPoint for Windows (desktop). Mac is not supported.
 
 ## Install
 
-1. Download the latest installer, close PowerPoint, and open the installer.
+1. Download the installer from [jordantadic.com/powerpanes](https://jordantadic.com/powerpanes/),
+   close PowerPoint, and open the installer.
 2. Choose **Install**.
 3. Open PowerPoint with a presentation, and the panes appear on the right. The logo at the
    left end of the PowerPanes tab shows which version you have.
 
 It installs for your Windows account only and needs no administrator rights. Updating,
 removing, and what to do if Windows warns you are in [Installing PowerPanes](docs/installing.md).
+
+## Ideas and problems
+
+[Suggest an enhancement or report a problem](https://github.com/jordantadic/PowerPanes/issues/new/choose).
+You need a free GitHub account, and anything you write there is public.
 
 ## Building from source
 

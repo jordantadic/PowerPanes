@@ -4,7 +4,7 @@ PowerPanes needs Windows and the desktop version of PowerPoint, 32-bit or 64-bit
 
 ## Install or update
 
-1. Download `PowerPanes-Setup-<version>.exe` and open it.
+1. Download `PowerPanes-Setup-<version>.exe` from [jordantadic.com/powerpanes](https://jordantadic.com/powerpanes/) and open it.
 2. If Windows shows a blue "Windows protected your PC" box, choose **More info**, then **Run anyway**. It appears because the file isn't signed with a paid certificate.
 3. Choose **Install**, or **Update** if you already have PowerPanes. If PowerPoint is open, the installer waits until you close it.
 4. Open a presentation and look for the **PowerPanes** tab.
@@ -27,7 +27,7 @@ Open Windows **Settings > Apps > Installed apps**, find PowerPanes, and choose *
 
 - Open a presentation. PowerPoint doesn't load add-ins on its Start screen.
 - Go to **File > Options > Add-ins**, set **Manage** to **COM Add-ins**, choose **Go**, and make sure PowerPanes is ticked. If it isn't in the list, set **Manage** to **Disabled Items** and enable it there.
-- Still nothing? Report it and attach the two logs in `%LOCALAPPDATA%\PowerPanes`: `addin.log` and `setup.log`. The line that says "connected" names your version.
+- Still nothing? [Report it](https://github.com/jordantadic/PowerPanes/issues/new/choose) and attach the two logs in `%LOCALAPPDATA%\PowerPanes`: `addin.log` and `setup.log`. The line that says "connected" names your version.
 
 ## For IT departments
 
