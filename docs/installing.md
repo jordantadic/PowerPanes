@@ -4,7 +4,7 @@ PowerPanes needs Windows and the desktop version of PowerPoint, 32-bit or 64-bit
 
 ## Install or update
 
-1. Download `PowerPanes-Setup-<version>.exe` from [jordantadic.com/powerpanes](https://jordantadic.com/powerpanes/) and open it.
+1. Download `PowerPanes-Setup.exe` from [jordantadic.com/powerpanes](https://jordantadic.com/powerpanes/) and open it.
 2. If Windows shows a blue "Windows protected your PC" box, choose **More info**, then **Run anyway**. It appears because the file isn't signed with a paid certificate.
 3. Choose **Install**, or **Update** if you already have PowerPanes. If PowerPoint is open, the installer waits until you close it.
 4. Open a presentation and look for the **PowerPanes** tab.
@@ -32,5 +32,5 @@ Open Windows **Settings > Apps > Installed apps**, find PowerPanes, and choose *
 ## For IT departments
 
 - It installs for one user and needs no administrator rights. Files go in `%LOCALAPPDATA%\PowerPanes`. Registry keys go under `HKEY_CURRENT_USER`.
-- `PowerPanes-Setup-<version>.exe /quiet` installs without a window, and `/uninstall /quiet` removes it. Exit code 0 means done, 1 means failed, and 2 means PowerPoint was open.
+- `PowerPanes-Setup.exe /quiet` installs without a window, and `/uninstall /quiet` removes it. Exit code 0 means done, 1 means failed, and 2 means PowerPoint was open.
 - The only network traffic is the update check, a plain download of `https://jordantadic.com/powerpanes/latest.json`, and the installer that file points to. No information about the user or their presentations is sent.

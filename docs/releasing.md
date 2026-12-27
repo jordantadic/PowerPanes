@@ -9,19 +9,28 @@
 
    It shows the version and the notes, then asks for the update key's password. Run it in your own terminal, not through Claude.
 
-   The files land in `dist\<version>`: the installer, and `latest.json`, which tells installed copies about it. The notes are shown to people before they download. If the installer will be hosted somewhere other than `https://jordantadic.com/powerpanes`, add `-DownloadFrom "https://..."`.
+   The files land in `dist\<version>`: the installer, and `latest.json`, which tells installed copies about it. The notes are shown to people before they download.
 3. **Try the installer** on your own PC.
-4. **Upload the installer first, then `latest.json`.** The moment `latest.json` is up, every installed copy starts offering that version.
+4. **Publish them on GitHub.** `publish.ps1` ends with a link to a filled-in release page. Open it, drag **both** files onto it, wait for them to finish uploading, and choose **Publish release**. Keep the file names as they are, and leave **Set as the latest release** ticked.
+5. **Check it:** `powershell -ExecutionPolicy Bypass -File .\tools\check-release.ps1`
 
-To take a bad release back, upload the previous `latest.json`. That stops new offers. Anyone who already updated needs a fixed release with a higher number.
+The website needs no changes. Its Download button and every installed copy follow the latest release from the moment you publish.
+
+To take a bad release back, edit the previous release on GitHub and tick **Set as the latest release**. That stops new offers. Anyone who already updated needs a fixed release with a higher number.
 
 ## Where updates come from
 
 Every installed copy reads one address, `UpdateFeed.Address` in `src/PowerPanes.AddIn/UpdateFeed.cs`. **Keep that address working for good.** A copy that is already installed can't be told about a new one. The installer can move whenever you like, because `latest.json` says where it is.
 
+| Address | What it gives |
+|---|---|
+| `https://jordantadic.com/powerpanes/latest.json` | What installed copies read. The website forwards it to the next one |
+| `https://github.com/jordantadic/PowerPanes/releases/latest/download/latest.json` | `latest.json` from the latest release |
+| `https://github.com/jordantadic/PowerPanes/releases/latest/download/PowerPanes-Setup.exe` | The latest installer, for the Download button |
+
 ## The update key
 
-Someone who breaks into the website could replace both files. So every release is also signed with a secret key, and installed copies refuse an update without that signature. It covers the version, the installer's fingerprint, and the notes. It doesn't cover the download address, so the installer can move without the key.
+Someone who breaks into the website or the GitHub account could replace both files. So every release is also signed with a secret key, and installed copies refuse an update without that signature. It covers the version, the installer's fingerprint, and the notes. It doesn't cover the download address, so the installer can move without the key.
 
 | Part | Where it is | Who may see it |
 |---|---|---|
@@ -51,4 +60,5 @@ The installer isn't signed yet, so Windows warns about every new version. If tha
 ## Checks
 
 - `tools/check-package.ps1` looks at the installer without installing it.
+- `tools/check-release.ps1` downloads the published release the way an installed copy does.
 - `tools/check-updates.ps1` tests what the update check accepts and refuses.

@@ -3,8 +3,8 @@
 
       powershell -ExecutionPolicy Bypass -File .\tools\publish.ps1 -Notes "What is new, in a sentence."
 
-  dist\<version>\PowerPanes-Setup-<version>.exe   what people download
-  dist\<version>\latest.json                      what installed copies read to find out
+  dist\<version>\PowerPanes-Setup.exe   what people download
+  dist\<version>\latest.json            what installed copies read to find out
 
   Raise the version in src\Directory.Build.props first. docs\releasing.md has the steps.
 
@@ -19,8 +19,9 @@ param(
     [string]$Notes = '',
 
     # The folder the installer will be downloaded from. latest.json is the only thing that
-    # knows it, so it can be a different place for every release.
-    [string]$DownloadFrom = 'https://jordantadic.com/powerpanes',
+    # knows it, so it can be a different place for every release. Left out, it is this
+    # version's own release on GitHub.
+    [string]$DownloadFrom,
 
     [switch]$SkipBuild,
 
@@ -45,7 +46,13 @@ if (-not $SkipBuild) { Build-Setup }
 
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($SetupExe).FileVersion -replace '^(\d+\.\d+\.\d+).*$', '$1'
 $folder  = Join-Path $RepoRoot "dist\$version"
-$name    = "PowerPanes-Setup-$version.exe"
+# THE SAME NAME EVERY TIME, because the website's Download button links to this file in
+# whichever release is the latest. A version in the name would break it at every release.
+$name    = 'PowerPanes-Setup.exe'
+$github  = 'https://github.com/jordantadic/PowerPanes/releases'
+# This version's own address and not GitHub's "latest" one, so a latest.json can never be
+# paired with another version's installer.
+if (-not $DownloadFrom) { $DownloadFrom = "$github/download/v$version" }
 $exe     = Join-Path $folder $name
 New-Item -ItemType Directory -Force -Path $folder | Out-Null
 
@@ -94,6 +101,11 @@ else { Save-Feed }
 
 Write-Host ''
 Write-Host "PowerPanes $version is ready in $folder" -ForegroundColor Green
-Write-Host 'Upload the installer first and latest.json last: the moment latest.json is up,'
-Write-Host 'every installed copy starts offering this version.'
 if ($Unsigned) { Write-Host 'NOT SIGNED: do not upload this one. Installed copies would refuse it.' -ForegroundColor Yellow }
+else {
+    $page = "$github/new?tag=v$version&target=$(& git -C $RepoRoot rev-parse HEAD)" +
+            "&title=PowerPanes%20$version&body=$([Uri]::EscapeDataString($Notes))"
+    Write-Host 'Open this page, drag both files onto it, and choose Publish release:'
+    Write-Host "  $page"
+    Write-Host 'From then on, the website and every installed copy offer this version.'
+}
